@@ -131,4 +131,4 @@ Run `python -B -X utf8 -m unittest discover -s tests -v` before contributing. Fo
 
 This independent adaptation builds on [Jake Schincariol's Replica Skill](https://github.com/Jakeschincariol/replica-skill/tree/77c9436fb3d18c3d58169efb8caf4fe906b0dc51). It retains the six utilities, templates and adapted stage guides, and adds a shared skill entry point, chat fallback, offline installer and installation tests. The original [MIT notice](LICENSE) is included in both the repository and the installable folder.
 
-To enable continuous integration, copy `tests/github-actions.yml.example` to `.github/workflows/tests.yml` with a GitHub account authorized to manage workflows.
+The [test workflow](.github/workflows/tests.yml) runs on pushes and pull requests. It checks Python 3.10 and 3.13 on Linux, Windows and macOS. [View the latest test results](https://github.com/KrishMandiya/replica-universal/actions/workflows/tests.yml).
