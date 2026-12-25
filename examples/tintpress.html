@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tintpress — Palette studio</title>
+<style>
+:root{--ink:#1b1b1d;--paper:#faf9f6;--line:#dededb;--muted:#656568}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px "Segoe UI",Arial,sans-serif}
+button,input{font:inherit;color:inherit}
+button,.edit{display:inline-flex;justify-content:center;align-items:center;gap:9px;background:none;border:0;cursor:pointer;border-radius:10px;font-weight:600;font-size:14px;padding:0;height:42px;transition:background .15s}
+button:disabled{opacity:.32;cursor:default}
+button:hover:enabled,.edit:hover{background:#00000009}
+:focus-visible,.edit:focus-within{outline:3px solid #2877df;outline-offset:3px}
+svg{height:19px;width:19px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.row,nav,header,footer,.actions,.logo,.tools,.meta,.savedRow{display:flex;align-items:center}
+.row,header,nav,footer,.tools,.meta{justify-content:space-between}
+.actions{gap:12px}
+.icon,.edit{width:40px;height:40px}
+.outline{border:1px solid var(--line);background:white;padding:0 16px;box-shadow:0 1px 2px #00000005}
+.primary{background:var(--ink);color:white;padding:0 21px;height:46px;border-radius:12px;font-size:15px}
+.primary:hover:enabled{background:#39393c}
+nav,main{width:min(90%,1420px);margin:auto}
+.top{border-bottom:1px solid var(--line)}
+nav{height:82px}
+.logo{font:bold 26px Arial,sans-serif;letter-spacing:-1.5px;gap:10px}
+.logo svg{width:36px;height:36px;stroke:none}
+#library{padding:0 11px}
+#count{font-size:12px;border-radius:6px;padding:3px 7px;background:#ebeae7}
+header{margin:clamp(36px,7vh,86px) 0 28px}
+h1,h2,p{margin:0}
+h1{font:600 clamp(38px,4vw,64px)/1.12 "Segoe UI",Arial,sans-serif;letter-spacing:-.06em}
+.history{display:flex;margin-right:6px}
+.history svg{width:21px;height:21px}
+#palette{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.15vw,22px)}
+article{background:white;overflow:hidden;box-shadow:0 2px 4px #00000006,inset 0 0 0 1px #00000012;border-radius:19px;min-width:0}
+.paint{display:grid;grid-template-rows:1fr auto 1fr;align-items:center;justify-items:center;height:clamp(300px,47vh,610px);position:relative;cursor:grab;transition:background-color .22s}
+.paint:active{cursor:grabbing}
+.tools{width:100%;padding:13px 13px 0 21px;align-self:start;font:600 13px Consolas,monospace;letter-spacing:.06em}
+.lock{border-radius:50%}
+.lock:hover:enabled,.lock[aria-pressed=true]{background:color-mix(in srgb,currentColor 14%,transparent)}
+.lock:focus-visible{outline-color:currentColor;outline-offset:0}
+.motif{width:68%;height:auto;pointer-events:none;stroke:none;fill:currentColor;opacity:.20}
+.move{opacity:0;align-self:end;display:flex;margin-bottom:12px}
+.paint:hover .move,.paint:focus-within .move{opacity:1}
+.move button:focus-visible{outline-color:currentColor}
+article.over{outline:3px dashed currentColor;outline-offset:3px}
+.meta{padding:19px clamp(12px,1.4vw,24px) 21px;gap:2px}
+.copy{height:auto;font-size:clamp(17px,1.55vw,25px);font-weight:650;letter-spacing:-.045em;gap:8px;padding:2px 0}
+.copy svg{width:15px;height:15px;color:var(--muted)}
+.copy:hover:enabled{background:none;text-decoration:underline}
+.name{font-size:14px;color:var(--muted);margin-top:5px}
+.edit{position:relative;overflow:hidden;margin-right:-6px;color:var(--muted)}
+.edit input{cursor:pointer;opacity:0;position:absolute;inset:0;width:100%;height:100%}
+footer{margin:27px 0 44px}
+.hint{color:var(--muted);font-size:14px;line-height:1.8}
+kbd{font:600 12px "Segoe UI",sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 9px;background:white;color:var(--ink);margin:0 2px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 22px;background:var(--ink);color:white;border-radius:12px;font-size:14px;pointer-events:none;opacity:0;transition:opacity .18s;text-align:center;max-width:95%;width:max-content}
+#toast.show{opacity:1}
+dialog{width:min(460px,92vw);border:0;border-radius:22px;padding:24px;color:var(--ink);box-shadow:0 15px 90px #0002}
+dialog::backdrop{background:#16162755;backdrop-filter:blur(3px)}
+dialog p{color:var(--muted);margin:12px 0 4px;font-size:14px}
+.savedRow{gap:10px;margin-top:16px}
+.restore{flex:1;height:65px;gap:0;overflow:hidden}
+.restore span{height:100%;flex:1}
+@media(max-width:1050px){
+ nav,main{width:94%}.copy svg{display:none}.edit{width:28px}.meta{padding:14px 12px}.name{font-size:13px}.tools{padding:8px 6px 0 15px}
+}
+@media(max-width:800px){
+ nav,main{width:92%}nav{height:68px}.logo{font-size:21px;gap:6px}.logo svg{width:29px;height:29px}
+ #library{padding:0 4px}.actions{gap:6px}.outline{padding:0 12px}.wide{display:none}
+ header{margin:24px 0 18px}h1{font-size:clamp(25px,6.2vw,36px)}
+ #palette{grid-template-columns:1fr;gap:10px}article{display:grid;grid-template-columns:46% 54%;border-radius:14px}
+ .paint{height:clamp(89px,12.2svh,130px);display:flex;justify-content:center}
+ .tools{position:absolute;inset:0;padding:0 4px 0 12px;align-self:center;pointer-events:none}.tools button{pointer-events:auto}
+ .motif{height:65%;width:auto;margin-right:12px}.move{display:none}
+ .meta{padding:10px 15px}.copy{font-size:19px}.copy svg{display:block}
+ .history{margin:0}.history .icon{width:32px}.primary{padding:0 13px;height:42px;font-size:14px}
+ footer{margin:18px 0 26px}.hint{font-size:13px}
+}
+@media(max-width:480px){
+ .tools span{display:none}.tools{justify-content:flex-end}.motif{margin-right:30px}
+ .copy svg,.primary svg{display:none}.history .icon{width:28px}.history svg{width:18px}
+ .meta{padding:10px 12px}.copy{font-size:17px}.logo{letter-spacing:-1px}
+}
+@media(max-width:355px){
+ h1{font-size:22px}.primary{padding:0 9px}.hint{max-width:46%}
+ .outline{padding:0 9px}.logo{font-size:19px;gap:3px}.meta{padding:8px}.actions{gap:3px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><nav aria-label="Palette tools">
+<div class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><g transform="translate(18 18) rotate(26)"><rect x="-15" y="-10" width="9" height="27" rx="4.5" fill="#ff643e"/><rect x="-5" y="-17" width="9" height="34" rx="4.5" fill="#6553f7"/><rect x="5" y="-13" width="9" height="26" rx="4.5" fill="#ffb640"/></g></svg>Tintpress</div>
+<div class="actions">
+<button id="library" aria-label="Saved palettes" data-icon="book"><span class="wide">Saved</span><span id="count">0</span></button>
+<button id="export" class="outline" data-icon="download" title="Download CSS variables">Export CSS</button>
+</div></nav></div>
+<main>
+<header><h1>Palette studio</h1>
+<div class="actions"><div class="history">
+<button id="undo" class="icon" aria-label="Undo" title="Undo" data-icon="undo"></button>
+<button id="redo" class="icon" aria-label="Redo" title="Redo" data-icon="redo"></button>
+</div><button id="generate" class="primary" data-icon="shuffle">Generate</button></div>
+</header>
+<section id="palette" aria-label="Current palette"></section>
+<footer>
+<p class="hint"><span class="wide">Press <kbd>Space</kbd> to generate. </span>Lock colors to keep them.</p>
+<button id="save" class="outline" data-icon="book">Save palette</button>
+</footer>
+</main>
+<dialog aria-labelledby="savedTitle"><div class="row"><h2 id="savedTitle">Saved palettes</h2><button class="icon" id="close" aria-label="Close" data-icon="close"></button></div><p id="note"></p><div id="saved"></div></dialog>
+<div id="toast" role="status"></div>
+<script>
+const $ = selector => document.querySelector(selector);
+const icons = {
+ book:'M6 4Q6 3 7 3H17Q18 3 18 4V21L12 17L6 21Z',
+ download:'M4 15V20H20V15 M12 3V15M7 10L12 15L17 10',
+ shuffle:'M3 6H6C11 6 13 18 18 18H21M18 15L21 18L18 21M3 18H6Q8 18 10 15M14 9Q16 6 18 6H21M18 3L21 6L18 9',
+ undo:'M9 5L4 10L9 15M4 10H14Q20 10 20 16V19',
+ redo:'M15 5L20 10L15 15M20 10H10Q4 10 4 16V19',
+ open:'M5 10H17Q19 10 19 12V19Q19 21 17 21H5Q3 21 3 19V12Q3 10 5 10ZM11 10V6A5 5 0 0 1 21 6M11 15V16',
+ locked:'M6 10H18Q20 10 20 12V19Q20 21 18 21H6Q4 21 4 19V12Q4 10 6 10ZM7 10V7A5 5 0 0 1 17 7V10M12 15V16',
+ copy:'M9 9H20V21H9ZM15 6V3H4V15H6',edit:'M4 16L17 3L21 7L8 20L3 21ZM14 6L18 10',
+ close:'M6 6L18 18M18 6L6 18',left:'M15 6L9 12L15 18',right:'M9 6L15 12L9 18'
+};
+const icon = key => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[key]}"/></svg>`;
+document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)));
+
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const motifs=[
+ repeat(12,i=>`<ellipse cx="50" cy="26" rx="9" ry="25" transform="rotate(${30*i} 50 50)"/>`),
+ '<g fill="none" stroke="currentColor" stroke-width="3.4">'+repeat(9,i=>`<ellipse cx="50" cy="50" rx="19" ry="47" transform="rotate(${20*i} 50 50)"/>`)+'</g>',
+ repeat(4,i=>`<circle cx="${27+i%2*46}" cy="${27+Math.floor(i/2)*46}" r="25"/>`),
+ repeat(9,i=>`<rect x="46" y="1" width="8" height="98" transform="rotate(${20*i} 50 50)"/>`),
+ '<g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="butt">'+repeat(5,i=>`<path d="M${5+i*10} 90V50A${45-i*10} ${45-i*10} 0 0 1 ${95-i*10} 50V90"/>`)+'</g>'
+];
+const first = ['#5058EE','#BDA8FF','#FFB2A0','#FF623D','#FFCE52'];
+const names = ['Iris blue','Wisteria','Apricot','Vermilion','Sunflower'];
+const make = hex => ({hex,locked:false});
+let palette=first.map(make), past=[], future=[], dragFrom=null, toastTimer;
+const dialog=$('dialog'), storeKey='tintpress.library.1';
+let library=[];
+try {
+ const saved=JSON.parse(localStorage.getItem(storeKey));
+ if(Array.isArray(saved)) library=saved.filter(row=>Array.isArray(row)&&row.length===5&&row.every(hex=>typeof hex==='string'&&/^#[\da-f]{6}$/i.test(hex)));
+} catch {}
+function notify(text){
+ $('#toast').textContent=text;
+ $('#toast').classList.add('show');
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),1900);
+}
+function info(hex){
+ const [r,g,b]=hex.slice(1).match(/../g).map(s=>parseInt(s,16)/255);
+ const high=Math.max(r,g,b),low=Math.min(r,g,b),span=high-low;
+ const hue=span===0?0:((high===r?(g-b)/span:high===g?2+(b-r)/span:4+(r-g)/span)*60+360)%360;
+ const light=(high+low)/2;
+ const linear=[r,g,b].map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
+ const luminance=.2126*linear[0]+.7152*linear[1]+.0722*linear[2];
+ const color=['Red','Tangerine','Amber','Lemon','Lime','Leaf','Fern','Mint','Jade','Turquoise','Cyan','Sky','Azure','Cobalt','Indigo','Iris','Violet','Purple','Orchid','Magenta','Berry','Rose','Coral','Red'][Math.round(hue/360*23)];
+ const name=names[first.indexOf(hex)] || (span<.055?(light>.85?'Snow':light<.15?'Ink':'Stone'):(light>.75?'Pale ':light<.37?'Deep ':'')+color.toLowerCase());
+ return {hue,name:name.charAt(0).toUpperCase()+name.slice(1),ink:luminance>.179?'#000000':'#ffffff'};
+}
+function color(h,s,l){
+ const channel=n=>{
+  const k=(n+h/30)%12;
+  const x=l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1));
+  return Math.round(x*255).toString(16).padStart(2,'0');
+ };
+ return ('#'+channel(0)+channel(8)+channel(4)).toUpperCase();
+}
+function commit(next){
+ past.push(palette);
+ if(past.length>100) past.shift();
+ future=[];
+ palette=next;
+ render();
+}
+function update(i,changes){
+ commit(palette.map((p,j)=>j===i?{...p,...changes}:p));
+}
+function generate(){
+ const anchor=palette.find(p=>p.locked);
+ if(palette.every(p=>p.locked))return notify('Unlock a color to generate more.');
+ const hue=anchor?info(anchor.hex).hue:Math.random()*360;
+ const offsets=[[0,25,50,170,195],[0,145,170,205,350],[0,32,165,196,222]][Math.floor(Math.random()*3)];
+ const used=new Set(palette.map(p=>p.hex));
+ const turn=Math.floor(Math.random()*5);
+ commit(palette.map((p,i)=>{
+  if(p.locked)return p;
+  let hex;
+  do {
+   const h=(hue+offsets[(i+turn)%5]+Math.random()*18)%360;
+   hex=color(h,.53+Math.random()*.42,[.38,.59,.79,.68,.49][(i+turn)%5]+Math.random()*.08);
+  } while(used.has(hex));
+  used.add(hex);
+  return make(hex);
+ }));
+}
+function move(from,to){
+ if(from===null || from===to || to<0 || to>4)return;
+ const next=palette.slice();
+ next.splice(to,0,...next.splice(from,1));
+ commit(next);
+}
+async function copyHex(hex){
+ try{await navigator.clipboard.writeText(hex);notify(hex+' copied');}
+ catch{window.prompt('Copy this color',hex)}
+}
+const cards=motifs.map((art,i)=>{
+ const card=document.createElement('article');
+ card.innerHTML=`<div class="paint" draggable="true">
+  <div class="tools"><span>0${i+1}</span><button class="icon lock" aria-label="Lock color ${i+1}"></button></div>
+  <svg class="motif" viewBox="0 0 100 100" aria-hidden="true">${art}</svg>
+  <div class="move">${i?`<button class="icon left" aria-label="Move color ${i+1} left">${icon('left')}</button>`:''}${i<4?`<button class="icon right" aria-label="Move color ${i+1} right">${icon('right')}</button>`:''}</div>
+ </div><div class="meta"><div><button class="copy"></button><div class="name"></div></div>
+ <label class="edit" title="Edit color">${icon('edit')}<input type="color" aria-label="Edit color ${i+1}"></label></div>`;
+ $('#palette').append(card);
+ const find=s=>card.querySelector(s);
+ find('.lock').onclick=()=>update(i,{locked:!palette[i].locked});
+ find('.copy').onclick=()=>copyHex(palette[i].hex);
+ find('input').onchange=e=>update(i,{hex:e.target.value.toUpperCase()});
+ for(const direction of ['left','right']){
+  const btn=find('.'+direction);
+  if(btn)btn.onclick=()=>move(i,i+(direction==='left'?-1:1));
+ }
+ find('.paint').ondragstart=e=>{dragFrom=i;e.dataTransfer.setData('text/plain',palette[i].hex)};
+ card.ondragover=e=>{if(dragFrom!==null){e.preventDefault();card.classList.add('over')}};
+ card.ondragleave=()=>card.classList.remove('over');
+ card.ondrop=e=>{e.preventDefault();move(dragFrom,i);card.classList.remove('over')};
+ card.ondragend=()=>{dragFrom=null;document.querySelectorAll('.over').forEach(el=>el.classList.remove('over'))};
+ return find;
+});
+function render(){
+ cards.forEach((find,i)=>{
+  const {hex,locked}=palette[i], {ink,name}=info(hex);
+  find('.paint').style.backgroundColor=hex;
+  find('.paint').style.color=ink;
+  find('.lock').innerHTML=icon(locked?'locked':'open');
+  find('.lock').title=locked?'Unlock color':'Lock color';
+  find('.lock').setAttribute('aria-pressed',locked);
+  find('.copy').innerHTML=hex+icon('copy');
+  find('.copy').title='Copy '+hex;
+  find('.name').textContent=name;
+  find('input').value=hex;
+ });
+ $('#undo').disabled=!past.length;
+ $('#redo').disabled=!future.length;
+ $('#count').textContent=library.length;
+}
+$('#generate').onclick=generate;
+$('#undo').onclick=()=>{if(past.length){future.push(palette);palette=past.pop();render()}};
+$('#redo').onclick=()=>{if(future.length){past.push(palette);palette=future.pop();render()}};
+document.addEventListener('keydown',e=>{
+ if(dialog.open||e.target.matches('input')||e.altKey)return;
+ if(e.code==='Space'&&!e.ctrlKey&&!e.metaKey){
+  if(e.target.matches('button:focus-visible') && e.target!==$('#generate') && keyboardMode)return;
+  e.preventDefault();if(!e.repeat)generate();
+ }else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
+  e.preventDefault();$(e.shiftKey?'#redo':'#undo').click();
+ }
+});
+let keyboardMode=true;
+document.addEventListener('pointerdown',()=>keyboardMode=false);
+document.addEventListener('keydown',e=>{if(e.key==='Tab')keyboardMode=true});
+function persist(items){
+ try{localStorage.setItem(storeKey,JSON.stringify(items));library=items;render();return true}
+ catch{const message='Browser storage is unavailable.';if(dialog.open)$('#note').textContent=message;else notify(message);return false}
+}
+$('#save').onclick=()=>{
+ const colors=palette.map(p=>p.hex);
+ if(library.some(row=>row.join()===colors.join()))return notify('Already saved');
+ if(persist([colors,...library]))notify('Palette saved');
+};
+function showLibrary(){
+ $('#saved').replaceChildren();
+ $('#note').textContent=library.length?'Select a palette to load it.':'Save a palette to keep it in this browser.';
+ library.forEach((colors,i)=>{
+  const row=document.createElement('div');
+  row.className='savedRow';
+  row.innerHTML=`<button class="restore" aria-label="Load palette ${i+1}">${colors.map(c=>`<span style="background:${c}"></span>`).join('')}</button><button class="icon remove" aria-label="Remove palette ${i+1}">${icon('close')}</button>`;
+  row.querySelector('.restore').onclick=()=>{commit(colors.map(make));dialog.close()};
+  row.querySelector('.remove').onclick=()=>{if(persist(library.filter((_,j)=>i!==j)))showLibrary()};
+  $('#saved').append(row);
+ });
+ if(!dialog.open)dialog.showModal();
+}
+$('#library').onclick=showLibrary;
+$('#close').onclick=()=>dialog.close();
+$('#export').onclick=()=>{
+ const css=':root {\n'+palette.map((p,i)=>`  --color-${i+1}: ${p.hex};`).join('\n')+'\n}\n';
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([css],{type:'text/css'}));
+ link.download='tintpress.css';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+};
+render();
+</script>
+</body>
+</html>

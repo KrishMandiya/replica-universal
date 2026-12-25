@@ -1,0 +1,4 @@
+interface:
+  display_name: "Replica"
+  short_description: "Rebuild and test app flows from a URL or screenshots"
+  default_prompt: "Use $replica to map and rebuild the main workflow of this reference app, then test it."

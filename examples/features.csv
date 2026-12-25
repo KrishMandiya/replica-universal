@@ -1,0 +1,10 @@
+feature,area,priority,original,clone,notes
+Generate via Space,generator,must,yes,yes,F01
+Keep locked colors,generator,must,yes,yes,F01
+Drag to reorder,editing,should,yes,yes,F02 desktop mouse
+Customize colors,editing,should,yes,yes,F02 browser picker
+Save and restore,library,should,yes,yes,F03 local only
+Export palette,export,should,yes,yes,F04 CSS
+Account sync,library,could,yes,skip,Offline demo
+Import from images,editing,could,yes,skip,Outside the generator slice
+Add or remove columns,editing,could,yes,skip,Fixed five-color scope
